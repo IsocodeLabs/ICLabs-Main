@@ -201,6 +201,8 @@ export async function handleHomepagePush(input: {
       log('error', 'isocode_os.homepage_write_touched_protected_fields', ids)
       return { status: 500, body: { ok: false, error: 'failed' } }
     }
+    // Refreshes / on this instance only; other Cloud Run instances catch up within the
+    // page's 5-minute revalidate window
     try {
       input.revalidate()
     } catch {

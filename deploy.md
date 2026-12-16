@@ -79,6 +79,8 @@ Then turn sending on in Isocode OS (its `docs/DEPLOY.md`, step 13, "The website'
 
 What the endpoint can change: `hero.subline`, `whatWeBuild.heading`, `labsIntro.heading` and `.body`, `cta.heading`, `.body` and `.quizLabel`, and `about.contactHeading`, only the ones sent. Never `hero.beliefLine` (LOCKED) and never an array. It answers `409` when the Homepage global was never filled in (no belief line), because the page then shows the copy kept in code and a change would not show.
 
+When the new wording shows: the instance that took the call refreshes the home page at once (`revalidatePath('/')`). Other Cloud Run instances keep their cached page until its 5-minute window ends (`revalidate = 300` in `src/app/(site)/page.tsx`), so with more than one instance running a visitor can see the old wording for up to 5 minutes. Isocode OS's "Sent to isocodelabs.com at …" means the website saved it, not that every visitor already sees it.
+
 **Turning either off:** `gcloud run services update $SERVICE --region $REGION --remove-secrets=WEBSITE_WEBHOOK_SECRET` (or `ISOCODE_OS_CMS_SECRET`). The quiz then only saves here; the endpoint answers `503`.
 
 ---
