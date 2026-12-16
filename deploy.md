@@ -35,6 +35,54 @@ Check it afterwards: `curl -sI "https://isocodelabs.com/_next/static/media/<any 
 
 ---
 
+## Isocode OS: quiz leads and home page wording
+
+Two connections to Isocode OS (app.isocodelabs.com), the team's internal app. Both are off until their settings are on this Cloud Run service, so the code can go live first: with nothing set, the quiz works exactly as before and the endpoint answers `503`.
+
+| Setting | What it does | Value |
+|---|---|---|
+| `ISOCODE_OS_URL` | Where quiz submissions go (`src/lib/isocode-os.ts`) | `https://app.isocodelabs.com` (a test run: `https://test.app.isocodelabs.com`) |
+| `WEBSITE_WEBHOOK_SECRET` | Signs them | secret → same value as Isocode OS's `iclabs-os-website-webhook-secret` (test: `iclabs-os-test-website-webhook-secret`) |
+| `ISOCODE_OS_CMS_SECRET` | Lets Isocode OS change the home page wording (`/api/integrations/isocode-os/homepage`) | secret → same value as Isocode OS's `iclabs-os-website-cms-secret` (live only) |
+
+The contracts are in the Isocode OS repo: `docs/integrations/website-lead.md` (quiz) and `docs/integrations/website-cms.md` (home page). Use the values from step 1 (`PROJECT_ID`, `REGION`, `SERVICE`, `SA`), and set `OS_PROJECT` to Isocode OS's project id. Each secret value goes from one secret straight into the other, never on screen or into a chat.
+
+**Quiz leads:**
+
+```bash
+gcloud secrets versions access latest --secret=iclabs-os-website-webhook-secret --project=$OS_PROJECT \
+  | gcloud secrets create WEBSITE_WEBHOOK_SECRET --data-file=- --project=$PROJECT_ID
+gcloud secrets add-iam-policy-binding WEBSITE_WEBHOOK_SECRET --project=$PROJECT_ID \
+  --member="serviceAccount:$SA" --role="roles/secretmanager.secretAccessor"
+gcloud run services update $SERVICE --region $REGION \
+  --update-secrets=WEBSITE_WEBHOOK_SECRET=WEBSITE_WEBHOOK_SECRET:latest \
+  --update-env-vars=ISOCODE_OS_URL=https://app.isocodelabs.com
+```
+
+Check: take the quiz on isocodelabs.com/quiz with a company name you will recognise. The lead appears on Isocode OS's Sales > Leads and on its owner's Today. In Cloud Logging, `jsonPayload.component="isocode-os"` shows `isocode_os.lead_sent` (ids only, never names or emails). `isocode_os.lead_refused` with status 401 means the two secrets differ.
+
+**Home page wording** (after the quiz works, and only on live):
+
+```bash
+# from the ICLABS-OS repo: make the shared secret in Isocode OS's project, without it showing
+openssl rand -base64 48 | PROJECT=$OS_PROJECT bash deploy/set-secret.sh iclabs-os-website-cms-secret
+# copy it into this service's own secret
+gcloud secrets versions access latest --secret=iclabs-os-website-cms-secret --project=$OS_PROJECT \
+  | gcloud secrets create ISOCODE_OS_CMS_SECRET --data-file=- --project=$PROJECT_ID
+gcloud secrets add-iam-policy-binding ISOCODE_OS_CMS_SECRET --project=$PROJECT_ID \
+  --member="serviceAccount:$SA" --role="roles/secretmanager.secretAccessor"
+gcloud run services update $SERVICE --region $REGION \
+  --update-secrets=ISOCODE_OS_CMS_SECRET=ISOCODE_OS_CMS_SECRET:latest
+```
+
+Then turn sending on in Isocode OS (its `docs/DEPLOY.md`, step 13, "The website's home page"). Check: `curl -s -X POST https://isocodelabs.com/api/integrations/isocode-os/homepage -H 'content-type: application/json' --data '{}'` answers `401` (it was `503` before the secret). In Isocode OS, a founder presses "Import from the website" on Web & Labs > Sites first; the next Publish Live shows "Sent to isocodelabs.com at …".
+
+What the endpoint can change: `hero.subline`, `whatWeBuild.heading`, `labsIntro.heading` and `.body`, `cta.heading`, `.body` and `.quizLabel`, and `about.contactHeading`, only the ones sent. Never `hero.beliefLine` (LOCKED) and never an array. It answers `409` when the Homepage global was never filled in (no belief line), because the page then shows the copy kept in code and a change would not show.
+
+**Turning either off:** `gcloud run services update $SERVICE --region $REGION --remove-secrets=WEBSITE_WEBHOOK_SECRET` (or `ISOCODE_OS_CMS_SECRET`). The quiz then only saves here; the endpoint answers `503`.
+
+---
+
 ## 0. Where things stand
 
 **Done and verified locally (dev server + local Postgres):**
