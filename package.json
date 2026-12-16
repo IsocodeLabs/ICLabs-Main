@@ -15,7 +15,8 @@
     "generate:types": "payload generate:types",
     "seed": "tsx --env-file=.env scripts/seed.ts",
     "prep:assets": "node scripts/prep-assets.mjs",
-    "careers:migrate": "tsx --env-file=.env scripts/careers-v2-migrate.ts"
+    "careers:migrate": "tsx --env-file=.env scripts/careers-v2-migrate.ts",
+    "test": "tsx --test 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@google-cloud/storage": "^8.4.0",
