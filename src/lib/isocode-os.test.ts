@@ -64,6 +64,12 @@ test('config: off while the address or the secret is missing, or the secret is s
   assert.equal(isocodeOsConfig({ WEBSITE_WEBHOOK_SECRET: SECRET }), null)
   assert.equal(isocodeOsConfig({ ...ENV, WEBSITE_WEBHOOK_SECRET: 'short' }), null)
   assert.equal(isocodeOsConfig({ ...ENV, ISOCODE_OS_URL: 'app.isocodelabs.com' }), null)
+  // plain http would carry the visitor's name and email in the clear
+  assert.equal(isocodeOsConfig({ ...ENV, ISOCODE_OS_URL: 'http://app.isocodelabs.com' }), null)
+  assert.deepEqual(isocodeOsConfig({ ...ENV, ISOCODE_OS_URL: 'http://localhost:3410' }), {
+    url: 'http://localhost:3410',
+    secret: SECRET,
+  })
   assert.deepEqual(isocodeOsConfig(ENV), { url: 'https://test.app.isocodelabs.com', secret: SECRET })
 })
 

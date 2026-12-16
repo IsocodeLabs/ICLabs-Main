@@ -81,7 +81,10 @@ export function isocodeOsConfig(env: Env = process.env): { url: string; secret: 
   const url = (env.ISOCODE_OS_URL ?? '').trim().replace(/\/+$/, '')
   const secret = env.WEBSITE_WEBHOOK_SECRET ?? ''
   if (!url || !secret) return null
-  if (!/^https?:\/\/[^/\s]+$/.test(url)) {
+  // https only, so a visitor's name and email never cross the internet in the clear;
+  // plain http is accepted for a copy of Isocode OS on the same laptop
+  const local = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(url)
+  if (!local && !/^https:\/\/[^/\s]+$/.test(url)) {
     log('warn', 'isocode_os.bad_url', {})
     return null
   }
