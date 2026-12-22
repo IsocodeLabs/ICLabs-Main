@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 PLACEHOLDER OG image: a typographic card, not the final art.
-The quiz tiles are made in scripts/quiz-tiles/.
+The quiz photos are listed in scripts/quiz-photos/.
 """
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 

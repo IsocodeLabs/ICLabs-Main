@@ -63,8 +63,8 @@ get the still with no scroll theatre.
   the source layers (l1/l2/l3): extracts the paper-plane sprite + inpaints the
   sky behind it, removes the low-alpha export veil (keeps the warm halos),
   builds the static/mobile composites. Source art is never modified.
-- `scripts/quiz-tiles/`: the eight quiz tiles, one HTML page each. Edit a page, then run
-  `node scripts/quiz-tiles/capture.mjs` to write `public/quiz/v2-*.webp`. Tiles stay in the repo
+- `scripts/quiz-photos/`: `SOURCES.md` lists where each quiz photo came from; `normalise.py` crops and
+  grades them into one matching set (800x1000 WebP, 60 KB or less). The photos stay in the repo
   because admin uploads go to the container's disk and would not survive a deploy.
 - `scripts/gen-placeholders.py`: placeholder OG image.
 
