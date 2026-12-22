@@ -3,6 +3,7 @@ import { CareersNav } from '@/components/careers/CareersNav'
 import { CareersWorld } from '@/components/motion/CareersWorld'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import glass from '@/components/ui/Glass.module.css'
+import { formatEmails } from '@/lib/emails'
 import { canonicalCareersUrl, careersHref } from '@/lib/careers/urls'
 import styles from '@/components/careers/RoleDetail.module.css'
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: canonicalCareersUrl('/applicant-privacy') },
 }
 
-const CONTACT = 'hello@isocodelabs.com'
+const CONTACT = formatEmails()
 const MAIN_SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'https://isocodelabs.com'
 
 const SECTIONS: { title: string; body: string[] }[] = [

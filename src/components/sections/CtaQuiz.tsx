@@ -1,6 +1,7 @@
 import { Section } from '@/components/site/Section'
 import { Reveal } from '@/components/motion/Reveal'
 import { Button } from '@/components/ui/Button'
+import { foundersMailto, parseEmails } from '@/lib/emails'
 import styles from './Sections.module.css'
 
 type CtaQuizProps = {
@@ -40,7 +41,7 @@ export function CtaQuiz({
             <Button href="/quiz" size="lg">
               {quizLabel}
             </Button>
-            <Button href={`mailto:${contactEmail}`} variant="ghost" size="lg">
+            <Button href={foundersMailto(parseEmails(contactEmail))} variant="ghost" size="lg">
               {hatchLabel}
             </Button>
           </div>

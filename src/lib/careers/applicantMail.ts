@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { FOUNDER_EMAILS } from '@/lib/emails'
 
 /**
  * Emails TO applicants (the founders' "Email task" action in the screening
@@ -19,7 +20,7 @@ export const MAX_PER_SEND = 100
 
 const FROM = () => process.env.RESEND_CAREERS_FROM || 'Isocode Careers <careers@isocodelabs.com>'
 const REPLY_TO = () =>
-  (process.env.RESEND_CAREERS_REPLY_TO || 'aryan@isocodelabs.com,devansh@isocodelabs.com')
+  (process.env.RESEND_CAREERS_REPLY_TO || FOUNDER_EMAILS.join(','))
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)

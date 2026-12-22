@@ -3,7 +3,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { leadNotificationHtml, notifyFounders } from '@/lib/notify'
-import { contactChannels } from '@/lib/seed-data'
+import { formatEmails } from '@/lib/emails'
 
 /**
  * Lead intake — the only write path from the public site. Server-side only,
@@ -125,7 +125,7 @@ export async function submitLead(
 
   return {
     ok: false,
-    error: `Something went wrong on our side — nothing you did. Please email ${contactChannels.email} and we’ll pick it up.`,
+    error: `Something went wrong on our side — nothing you did. Please email ${formatEmails()} and we’ll pick it up.`,
   }
 }
 
