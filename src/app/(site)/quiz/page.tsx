@@ -5,7 +5,7 @@ import { QuizFlow } from '@/components/quiz/QuizFlow'
 export const metadata: Metadata = {
   title: 'Work with us',
   description:
-    'Before we talk price, we’d like to understand your business. Five questions — or talk to us directly.',
+    'Tell us about your business in seven quick questions, or talk directly to the founders.',
 }
 
 export const revalidate = 300

@@ -321,12 +321,24 @@ export async function getAboutPageContent(): Promise<AboutPageContent> {
 
 export type QuizContent = typeof shortQuiz
 
+/**
+ * The tile for an answer, matched by what it means (signalKey + value) and not
+ * by position, so reordering questions in the CMS can't show the wrong picture.
+ * Unknown pairs have no picture and render as a plain button.
+ */
+function tileFor(signalKey: string, value: string): string {
+  const question = shortQuiz.questions.find((q) => q.type === 'image' && q.signalKey === signalKey)
+  const option = question?.options.find((o) => o.value === value) as { image?: string } | undefined
+  return option?.image ?? ''
+}
+
 export async function getShortQuiz(): Promise<QuizContent> {
   try {
     const payload = await getPayload({ config })
     const quizzes = await payload.find({
       collection: 'quizzes',
       where: { and: [{ type: { equals: 'short' } }, { active: { equals: true } }] },
+      sort: '-createdAt',
       limit: 1,
     })
     const quiz = quizzes.docs[0]
@@ -355,13 +367,10 @@ export async function getShortQuiz(): Promise<QuizContent> {
         helperText: q.helperText ?? '',
         signalKey: q.signalKey ?? 'none',
         options: (q.options ?? []).map(
-          (o: { label: string; value: string; image?: unknown }, oi: number) => ({
+          (o: { label: string; value: string; image?: unknown }) => ({
             label: o.label,
             value: o.value,
-            image: mediaURL(
-              o.image,
-              (shortQuiz.questions[qi]?.options[oi] as { image?: string })?.image ?? '',
-            ),
+            image: mediaURL(o.image, tileFor(q.signalKey ?? 'none', o.value)),
           }),
         ),
       })),
