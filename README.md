@@ -63,7 +63,10 @@ get the still with no scroll theatre.
   the source layers (l1/l2/l3): extracts the paper-plane sprite + inpaints the
   sky behind it, removes the low-alpha export veil (keeps the warm halos),
   builds the static/mobile composites. Source art is never modified.
-- `scripts/gen-placeholders.py` — placeholder quiz tiles + OG image.
+- `scripts/quiz-tiles/`: the eight quiz tiles, one HTML page each. Edit a page, then run
+  `node scripts/quiz-tiles/capture.mjs` to write `public/quiz/v2-*.webp`. Tiles stay in the repo
+  because admin uploads go to the container's disk and would not survive a deploy.
+- `scripts/gen-placeholders.py`: placeholder OG image.
 
 ### Images (keep the site fast)
 
@@ -76,12 +79,8 @@ get the still with no scroll theatre.
 
 Per `isocodelabs-asset-manifest.md` / `isocodelabs-asset-prompts.md`:
 
-1. **8 short-quiz tiles** (`public/quiz/`) — Q3 brand-style ×4 (bold / warm /
-   minimal / editorial) + Q4 feeling ×4 (trust / desire / calm / delight), one
-   consistent art system (copper-as-light against depth). Current files are
-   abstract CSS-grade placeholders.
-2. **OG image** (`public/og.png`, 1200×630) — currently a typographic placeholder.
-3. *(Deferred, not launch-blocking)* Labs logos redrawn as clean SVG; long-quiz
+1. **OG image** (`public/og.png`, 1200×630) — currently a typographic placeholder.
+2. *(Deferred, not launch-blocking)* Labs logos redrawn as clean SVG; long-quiz
    image sets (~16).
 
 ## Deploying to GCP
@@ -95,7 +94,8 @@ Target: **Cloud Run + Cloud SQL (Postgres)**.
    (min instances 1 recommended — Payload cold starts).
 5. Media uploads currently write to local disk (`media/`); for Cloud Run add
    `@payloadcms/storage-gcs` (GCS bucket) before launch.
-6. Run `npm run seed` once against the production DB.
+6. Run `npm run seed` once against a **new, empty** production DB only. It overwrites the
+   `homepage` and `site-settings` globals, so never run it on a live one.
 
 ## Scripts
 
@@ -104,6 +104,7 @@ Target: **Cloud Run + Cloud SQL (Postgres)**.
 | `npm run dev` | Next dev server (Turbopack) |
 | `npm run dev:db` | Embedded Postgres on `127.0.0.1:5502` |
 | `npm run seed` | Seed CMS from the copy deck (idempotent) |
+| `npm run content:quiz-v2` | One-off v3.6.4 content update for the live quiz (see `deploy.md`). Never changes the schema |
 | `npm run build` / `start` | Production build / serve |
 | `npm run generate:types` | Regenerate `src/payload-types.ts` after schema changes |
 | `npm run generate:importmap` | Regenerate the Payload admin import map |
