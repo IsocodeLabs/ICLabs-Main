@@ -1,6 +1,6 @@
 {
   "name": "isocodelabs-website",
-  "version": "3.6.3",
+  "version": "3.6.4",
   "private": true,
   "description": "isocodelabs.com — the ISOCODELABS marketing site. v3: craftsmanship studio brand.",
   "type": "module",
@@ -15,7 +15,8 @@
     "generate:types": "payload generate:types",
     "seed": "tsx --env-file=.env scripts/seed.ts",
     "prep:assets": "node scripts/prep-assets.mjs",
-    "careers:migrate": "tsx --env-file=.env scripts/careers-v2-migrate.ts"
+    "careers:migrate": "tsx --env-file=.env scripts/careers-v2-migrate.ts",
+    "content:quiz-v2": "cross-env NODE_ENV=production tsx --env-file=.env scripts/quiz-v2-content.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^8.4.0",
