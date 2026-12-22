@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Warm and human</title>
+<link rel="stylesheet" href="base.css"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600,100&display=block" rel="stylesheet">
+<style>
+body{background:#f6e6d2}
+h1{position:absolute;left:58px;top:56px;font:600 104px/1.02 Fraunces;font-variation-settings:"SOFT" 100;color:#7a3b25;letter-spacing:-.02em}
+.floor{left:0;right:0;bottom:0;height:212px;background:#d9a07c}
+.chair{left:78px;top:474px;width:420px}
+.wood{stroke:#8a5233;stroke-width:15}.far{stroke:#6f4029}.cushion{fill:#c8603f}.seat{fill:#d97350}
+</style>
+<div class="abs floor"></div>
+<svg class="abs" style="left:0;top:0" width="800" height="1000">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#fff0cf"/></linearGradient>
+  <linearGradient id="ray" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2cc" stop-opacity=".95"/><stop offset="1" stop-color="#fff2cc" stop-opacity=".25"/></linearGradient></defs>
+  <!-- long afternoon light: across the wall, then the floor -->
+  <path d="M470 470 L470 700 L250 788 L-10 788 L-10 660 Z" fill="#fff6e2" opacity=".75"/>
+  <path d="M470 788 L770 788 L470 1000 L60 1000 Z" fill="url(#ray)"/>
+  <!-- window -->
+  <path d="M474 700 V440 a136 136 0 0 1 272 0 V700 Z" fill="url(#sky)" stroke="#fffaf0" stroke-width="20"/>
+  <circle cx="656" cy="500" r="44" fill="#f7a94f"/>
+  <path d="M484 640 Q560 584 640 628 T736 610 V690 H484 Z" fill="#a9b07c"/>
+  <path d="M610 306 V700 M474 520 H746" stroke="#fffaf0" stroke-width="13"/>
+  <rect x="450" y="694" width="320" height="24" rx="12" fill="#fffaf0"/>
+  <ellipse cx="300" cy="884" rx="200" ry="20" fill="#a8674a" opacity=".45"/>
+  <!-- plant -->
+  <g transform="translate(646 0)"><g fill="#5f7a4c"><path d="M-4 800 C-110 760 -118 660 -84 612 C-34 660 -6 720 -4 800Z"/><path d="M2 800 C-40 690 -24 590 18 540 C52 610 48 710 2 800Z" fill="#728f59"/><path d="M4 800 C20 720 66 660 116 640 C126 710 84 776 4 800Z"/></g>
+  <path d="M-64 790 H70 L52 900 Q50 916 34 916 H-28 Q-44 916 -46 900 Z" fill="#fff3e1"/></g>
+</svg>
+<h1>Come,<br>take a seat</h1>
+<div class="abs chair" data-chair></div><script src="chair.js"></script>
