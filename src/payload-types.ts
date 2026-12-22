@@ -1384,6 +1384,9 @@ export interface SiteSetting {
    * The "in a hurry, talk to us directly" hatch.
    */
   contactChannels?: {
+    /**
+     * Both founders, separated by a comma. The first address receives the email and the rest are in cc.
+     */
     email?: string | null;
     phone?: string | null;
   };

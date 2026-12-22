@@ -22,6 +22,30 @@ This file is the go-live checklist. Do the steps in order and tick them off. [`d
 
 ---
 
+## v3.6.4 content update (lead capture)
+
+Production reads the quiz, the homepage CTA and the contact email from Payload, so the merge alone does not change them. No schema change. Run step 5 right after the deploy: until then the live quiz still asks the old questions, and one of them shows buttons without pictures.
+
+1. Review the PR screenshots.
+2. On Cloud Run, check whether `RESEND_CAREERS_REPLY_TO` is set. If it holds the old addresses, change it, because it overrides the code.
+3. Back up the database: `gcloud sql backups create --instance=$SQL_INSTANCE`
+4. Merge to `main` and wait for the deploy to finish.
+5. Connect through the Cloud SQL Auth Proxy (as in step 5 below), then run the two commands. Keep the output of the first: it prints the current content to restore from.
+   ```bash
+   DATABASE_URI="<production>" npm run content:quiz-v2 -- --dry-run
+   DATABASE_URI="<production>" npm run content:quiz-v2 -- --yes
+   ```
+   Any `WARNING` line means that text was edited by hand and was skipped. Change it in the admin.
+6. Wait 5 minutes for the page cache, then check `/quiz` and the homepage.
+7. Click every contact link. Cloudflare rewrites email links on the live site, so confirm the draft opens to Aryan with Devansh in cc.
+8. Submit one test quiz. Confirm both founders get the email with all seven answers, and that it reads well in the admin (Ops → Lead Submissions).
+
+**Undo:** in the admin, tick Active on `Short quiz` and untick it on `Short quiz v2`, and send Cloud Run traffic to the previous revision.
+
+**Never run `npm run seed` against production.** It overwrites the whole `homepage` and `site-settings` globals.
+
+---
+
 ## Image caching: one Cloudflare setting
 
 The site's art is served from content-hashed URLs under `/_next/static/media/` with `Cache-Control: public, max-age=31536000, immutable`. Browsers keep these files for a year and never re-request them. Optimized photos and logos (`/_next/image?...`) are cached for 30 days, and plain `/public` files for 7 days.

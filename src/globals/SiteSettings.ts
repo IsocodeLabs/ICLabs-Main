@@ -77,7 +77,14 @@ export const SiteSettings: GlobalConfig = {
       type: 'group',
       admin: { description: 'The "in a hurry, talk to us directly" hatch.' },
       fields: [
-        { name: 'email', type: 'text' },
+        {
+          name: 'email',
+          type: 'text',
+          admin: {
+            description:
+              'Both founders, separated by a comma. The first address receives the email and the rest are in cc.',
+          },
+        },
         { name: 'phone', type: 'text' },
       ],
     },

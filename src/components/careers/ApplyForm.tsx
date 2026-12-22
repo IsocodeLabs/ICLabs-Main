@@ -5,7 +5,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import glass from '@/components/ui/Glass.module.css'
 import type { CareerRole, CareersContent } from '@/lib/careers/content'
 import { careersHref } from '@/lib/careers/urls'
-import { contactChannels } from '@/lib/seed-data'
+import { formatEmails, foundersMailto } from '@/lib/emails'
 import {
   fieldsFor,
   INTEREST_AREAS,
@@ -615,8 +615,8 @@ export function ApplyForm({
                       <>
                         {' '}
                         Still stuck? Email your CV and details to{' '}
-                        <a href={`mailto:${contactChannels.email}`} className={styles.inlineLink}>
-                          {contactChannels.email}
+                        <a href={foundersMailto()} className={styles.inlineLink}>
+                          {formatEmails()}
                         </a>
                         .
                       </>

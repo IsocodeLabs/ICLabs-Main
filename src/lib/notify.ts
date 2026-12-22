@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { FOUNDER_EMAILS } from './emails'
 
 /**
  * Founder notification emails — contact/quiz leads (afterChange hooks) and the
@@ -10,7 +11,6 @@ import { Resend } from 'resend'
  * must be on a domain verified in the Resend dashboard — until isocodelabs.com
  * is verified there, sends will fail even with a valid key.
  */
-const NOTIFY_RECIPIENTS = ['aryan@isocodelabs.com', 'devansh@isocodelabs.com']
 const FROM = process.env.RESEND_FROM_EMAIL || 'Isocode Notifications <notifications@isocodelabs.com>'
 
 let client: Resend | null = null
@@ -30,7 +30,7 @@ export async function notifyFounders(subject: string, html: string): Promise<boo
   }
   try {
     // the Resend SDK reports API failures in `error` rather than throwing
-    const { error } = await resend.emails.send({ from: FROM, to: NOTIFY_RECIPIENTS, subject, html })
+    const { error } = await resend.emails.send({ from: FROM, to: [...FOUNDER_EMAILS], subject, html })
     if (error) {
       console.error('[notify] Resend rejected the notification email:', error)
       return false
@@ -59,7 +59,7 @@ export function leadNotificationHtml(opts: {
   email: string
   company?: string
   note?: string
-  /** quiz answers — only listed when the lead could not be saved to the admin */
+  /** quiz answers, listed in every quiz alert */
   answers?: Array<{ prompt: string; optionLabel: string }>
   /** true when the database write failed and this email is the only record */
   unsaved?: boolean
@@ -68,18 +68,29 @@ export function leadNotificationHtml(opts: {
   const banner = opts.unsaved
     ? `<p style="font-family:sans-serif;font-size:14px;background:#fff4e5;border:1px solid #f0c27b;padding:10px 12px;border-radius:6px"><b>Not saved to the admin.</b> The database was unreachable when this came in, so this email is the only copy. Reply to the visitor and keep it.</p>`
     : ''
-  const answers = (opts.answers ?? []).map((a) => row(a.prompt, a.optionLabel)).join('')
+  const answers = (opts.answers ?? [])
+    .map(
+      (a) =>
+        `<tr><td style="padding:8px 0;border-top:1px solid #eee"><span style="color:#666">${escapeHtml(
+          String(a.prompt ?? ''),
+        )}</span><br><b>${escapeHtml(String(a.optionLabel ?? ''))}</b></td></tr>`,
+    )
+    .join('')
+  const answersBlock = answers
+    ? `<h3 style="font-family:sans-serif;font-size:15px;margin:24px 0 8px">Their answers</h3>
+    <table style="font-family:sans-serif;font-size:14px;line-height:1.5;border-collapse:collapse">${answers}</table>`
+    : ''
   const footer = opts.unsaved
     ? ''
-    : `<p style="font-family:sans-serif;font-size:13px;color:#888">Full detail — including quiz answers — is in the admin under Ops → Lead Submissions.</p>`
+    : `<p style="font-family:sans-serif;font-size:13px;color:#888">Also saved in the admin under Ops → Lead Submissions.</p>`
   return `${banner}<h2 style="font-family:sans-serif">${escapeHtml(kindLabel)}</h2>
     <table style="font-family:sans-serif;font-size:14px">
       ${row('Name', opts.name)}
       ${row('Email', opts.email)}
       ${row('Company', opts.company ?? '')}
       ${row('Note', opts.note ?? '')}
-      ${answers}
     </table>
+    ${answersBlock}
     ${footer}`
 }
 

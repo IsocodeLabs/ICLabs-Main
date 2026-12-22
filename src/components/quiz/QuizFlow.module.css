@@ -53,7 +53,9 @@
 
 .stage {
   display: grid;
-  place-content: center;
+  /* minmax(0): a long single-word business name must wrap, not widen the page */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
   justify-items: center;
   text-align: center;
   width: min(880px, 100%);
@@ -69,8 +71,15 @@
   letter-spacing: var(--track-display);
   text-transform: uppercase;
   color: var(--ink);
-  max-width: 22ch;
+  max-width: min(22ch, 100%);
   text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* focused by script on each new screen, for screen readers; not a control */
+.entryHeading:focus,
+.prompt:focus {
+  outline: none;
 }
 
 .entryCopy {
@@ -80,24 +89,65 @@
   max-width: 46ch;
 }
 
-.entryActions {
+.entryForm {
   margin-top: var(--sp-48);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-16);
+  width: min(420px, 100%);
+}
+
+.entryLabel {
+  font-weight: 600;
+  font-size: var(--fs-16);
+}
+
+.entryInput {
+  width: 100%;
+  margin-block: var(--sp-12) var(--sp-32);
+  padding: var(--sp-16) var(--sp-24);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--white);
+  color: var(--ink);
+  font-size: var(--text-lead);
+  text-align: center;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.entryInput::placeholder {
+  color: var(--grey);
+  opacity: 0.7;
+}
+
+.entryInput:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .hatch {
+  margin-top: var(--sp-32);
   color: var(--grey);
-  border-bottom: 1px solid var(--ink);
-  padding-bottom: 2px;
   font-size: var(--fs-16);
-  transition: color var(--dur-fast) var(--ease-out);
 }
 
-.hatch:hover {
+.hatchLinks {
+  margin-top: var(--sp-8);
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-8) var(--sp-24);
+}
+
+.hatchLink {
   color: var(--ink);
+  padding-block: 2px;
+  border-bottom: 1px solid var(--hairline);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.hatchLink:hover {
+  border-bottom-color: var(--ink);
 }
 
 .helper {
@@ -109,7 +159,7 @@
 /* ---- options ---- */
 
 .taps {
-  margin-top: var(--sp-48);
+  margin-top: var(--sp-32);
   display: flex;
   flex-direction: column;
   gap: var(--sp-12);
@@ -130,14 +180,34 @@
     transform var(--dur-fast) var(--ease-out);
 }
 
-.tap:hover {
+/* hover only where there is a real pointer: on touch it sticks after a tap and
+   makes an option on the next question look already chosen */
+@media (hover: hover) {
+  .tap:hover {
+    border-color: var(--ink);
+    background: var(--paper);
+    transform: translateY(-1px);
+  }
+}
+
+.tapsUnderTiles {
+  margin-top: var(--sp-24);
+  width: min(880px, 100%);
+}
+
+.tap[aria-pressed='true'] {
   border-color: var(--ink);
-  background: var(--paper);
-  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.tap:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: var(--r-md);
 }
 
 .tiles {
-  margin-top: var(--sp-48);
+  margin-top: var(--sp-32);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--sp-16);
@@ -152,13 +222,16 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.tile:hover {
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-3px);
+  }
 }
 
 .tileImage {
   aspect-ratio: 4 / 5;
   width: 100%;
+  height: auto;
   object-fit: cover;
   border-radius: var(--r-md);
   border: 1px solid var(--hairline);
@@ -167,9 +240,26 @@
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.tile:hover .tileImage {
+@media (hover: hover) {
+  .tile:hover .tileImage {
+    border-color: var(--ink);
+    box-shadow: var(--e2);
+  }
+}
+
+.tile[aria-pressed='true'] .tileImage {
   border-color: var(--ink);
-  box-shadow: var(--e2);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.tile[aria-pressed='true'] .tileLabel {
+  font-weight: 600;
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+  border-radius: var(--r-md);
 }
 
 .tileLabel {
@@ -219,8 +309,17 @@
 }
 
 @media (max-width: 640px) {
+  .entryForm {
+    margin-top: var(--sp-32);
+  }
+
+  .hatchLinks {
+    flex-direction: column;
+    align-items: center;
+  }
+
   .stage {
-    place-content: start center;
-    padding-top: var(--sp-64);
+    align-content: start;
+    padding-block: var(--sp-48) var(--sp-32);
   }
 }

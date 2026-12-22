@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import glass from '@/components/ui/Glass.module.css'
 import styles from './Nav.module.css'
+import { foundersMailto, parseEmails } from '@/lib/emails'
 import { careersHref } from '@/lib/careers/urls'
 import monogram from '../../../public/assets/brand/il-monogram-black.png'
 
@@ -41,7 +42,7 @@ export function Nav({ contactEmail }: { contactEmail: string }) {
     { label: 'Labs', href: '/#labs' },
     { label: 'Careers', href: CAREERS_URL, external: true, newTab: true },
     { label: 'About', href: '/about' },
-    { label: 'Contact', href: `mailto:${contactEmail}`, external: true },
+    { label: 'Contact', href: foundersMailto(parseEmails(contactEmail)), external: true },
   ]
 
   const renderLink = (l: NavLink, onClick?: () => void) =>

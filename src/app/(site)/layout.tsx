@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { fontVariables } from '@/lib/fonts'
 import { getSiteContent } from '@/lib/content'
+import { parseEmails } from '@/lib/emails'
 import { getCareerRoles } from '@/lib/careers/content'
 import { LenisProvider } from '@/components/motion/LenisProvider'
 import { GrainOverlay } from '@/components/ui/GrainOverlay'
@@ -44,7 +45,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     name: 'Isocode Labs',
     url,
     logo: `${url}/assets/brand/il-monogram-black.png`,
-    email: contact.email,
+    email: parseEmails(contact.email),
   }
 
   return (

@@ -172,9 +172,9 @@ Hero → Problem (+ stats band) → What We Build → Labs & Innovation (= proof
 ### 8a. The short quiz
 
 `src/components/quiz/QuizFlow.tsx`. Three phases: `entry → questions → capture`.
-- Entry framing, then N image/text-choice questions read from CMS/`seed-data`
+- Opening screen (business name, optional), then seven image/text-choice questions read from CMS/`seed-data`
   (`shortQuiz`), one at a time, with a step counter.
-- Capture phase: name / email / company / optional note → `submitLead` server action
+- Capture phase: name / email / company (only if not given at the start) / optional note → `submitLead` server action
   (`src/app/actions.ts`) → writes a `lead-submissions` doc (kind `shortQuiz`) via
   Payload Local API, server-side only (public `create` access is `noOne` — the DB never
   accepts a direct public write).

@@ -1,0 +1,5 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 800px; height: 1000px; overflow: hidden; }
+body { position: relative; -webkit-font-smoothing: antialiased; }
+svg { display: block; overflow: visible; }
+.abs { position: absolute; }
