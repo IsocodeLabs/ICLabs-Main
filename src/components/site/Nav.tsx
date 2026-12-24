@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSelectedLayoutSegment } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import glass from '@/components/ui/Glass.module.css'
 import styles from './Nav.module.css'
@@ -24,19 +24,16 @@ const CAREERS_URL = careersHref('/')
  *  left-hand dropdown on phone/iPad; the studio CTA always stays visible. */
 export function Nav({ contactEmail }: { contactEmail: string }) {
   const pathname = usePathname()
+  const section = useSelectedLayoutSegment()
   const [open, setOpen] = useState(false)
 
   // close the mobile menu whenever the route changes
   useEffect(() => setOpen(false), [pathname])
 
-  // the quiz and careers are focused surfaces with their own chrome
-  if (
-    pathname?.startsWith('/quiz') ||
-    pathname?.startsWith('/careers') ||
-    pathname?.startsWith('/coming-soon')
-  ) {
-    return null
-  }
+  // the quiz and careers are focused surfaces with their own chrome. This reads the
+  // route, not the URL: on careers.* and the product hosts the middleware rewrites
+  // "/", so the URL alone would bring this nav back in the browser
+  if (section === 'quiz' || section === 'careers' || section === 'coming-soon') return null
 
   const links: NavLink[] = [
     { label: 'Labs', href: '/#labs' },
