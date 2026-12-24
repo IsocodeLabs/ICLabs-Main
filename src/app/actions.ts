@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { leadNotificationHtml, notifyFounders } from '@/lib/notify'
-import { contactChannels } from '@/lib/seed-data'
+import { formatEmails } from '@/lib/emails'
 import { sendQuizLead } from '@/lib/isocode-os'
 import { intakeLead, type LeadResult, type SubmitLeadInput } from '@/lib/lead-intake'
 
@@ -28,7 +28,7 @@ export async function submitLead(input: SubmitLeadInput): Promise<LeadResult> {
         leadNotificationHtml({ ...lead, unsaved: true }),
       ),
     sendToIsocodeOs: (lead) => sendQuizLead(lead),
-    contactEmail: contactChannels.email,
+    contactEmail: formatEmails(),
   })
 }
 

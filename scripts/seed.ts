@@ -22,6 +22,7 @@ import {
   valuesContent,
   whatWeBuildContent,
 } from '../src/lib/seed-data'
+import { createShortQuiz, createShortQuizQuestions } from './short-quiz'
 
 async function run() {
   const payload = await getPayload({ config })
@@ -122,32 +123,8 @@ async function run() {
   // ---- short quiz ----
   const quizzes = await payload.count({ collection: 'quizzes' })
   if (quizzes.totalDocs === 0) {
-    const quiz = await payload.create({
-      collection: 'quizzes',
-      data: {
-        name: shortQuiz.name,
-        type: shortQuiz.type,
-        entryHeading: shortQuiz.entryHeading,
-        entryCopy: shortQuiz.entryCopy,
-        closeHeading: shortQuiz.closeHeading,
-        closeCopy: shortQuiz.closeCopy,
-        active: true,
-      },
-    })
-    for (const q of shortQuiz.questions) {
-      await payload.create({
-        collection: 'quiz-questions',
-        data: {
-          quiz: quiz.id,
-          order: q.order,
-          type: q.type,
-          prompt: q.prompt,
-          helperText: q.helperText,
-          signalKey: q.signalKey as never,
-          options: q.options.map((o) => ({ label: o.label, value: o.value })),
-        },
-      })
-    }
+    const quiz = await createShortQuiz(payload, true)
+    await createShortQuizQuestions(payload, quiz.id)
     console.log(`✓ short quiz (${shortQuiz.questions.length} questions)`)
   } else {
     console.log('- quizzes already present, skipping')

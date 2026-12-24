@@ -11,7 +11,7 @@ export const LeadSubmissions: CollectionConfig = {
   admin: {
     useAsTitle: 'id',
     group: 'Ops',
-    defaultColumns: ['kind', 'status', 'dealBreakerFlag', 'createdAt'],
+    defaultColumns: ['contact', 'kind', 'status', 'createdAt'],
   },
   access: {
     read: adminOnly,
@@ -24,8 +24,12 @@ export const LeadSubmissions: CollectionConfig = {
       ({ doc, operation }) => {
         if (operation !== 'create') return
         const contact = (doc.contact ?? {}) as { name?: string; email?: string; company?: string; note?: string }
-        const subject =
-          doc.kind === 'shortQuiz' ? `New quiz submission — ${contact.name ?? 'unnamed'}` : `New enquiry — ${contact.name ?? 'unnamed'}`
+        const name = contact.name || 'unnamed'
+        const subject = (
+          doc.kind === 'shortQuiz'
+            ? `New quiz submission: ${contact.company ? `${contact.company} (${name})` : name}`
+            : `New enquiry — ${name}`
+        ).replace(/\s+/g, ' ') // Resend rejects a subject with a line break in it
         // fire-and-forget: notification failure must never block the write that already happened
         void notifyFounders(
           subject,
@@ -35,6 +39,7 @@ export const LeadSubmissions: CollectionConfig = {
             email: contact.email ?? '',
             company: contact.company,
             note: contact.note,
+            answers: Array.isArray(doc.answers) ? doc.answers : [],
           }),
         )
       },
@@ -54,12 +59,21 @@ export const LeadSubmissions: CollectionConfig = {
     {
       name: 'answers',
       type: 'json',
-      admin: { description: '[{ questionId, prompt, optionLabel, optionValue, signalKey, signalValue }]' },
+      admin: {
+        description: '[{ questionId, prompt, optionLabel, optionValue, signalKey, signalValue }]',
+        components: { Field: '/components/admin/LeadAnswersField#default' },
+      },
     },
     {
       name: 'contact',
       type: 'json',
-      admin: { description: '{ name, email, company, note } as captured.' },
+      admin: {
+        description: '{ name, email, company, note } as captured.',
+        components: {
+          Cell: '/components/admin/LeadContactCell#default',
+          Field: '/components/admin/LeadContactField#default',
+        },
+      },
     },
     {
       name: 'status',

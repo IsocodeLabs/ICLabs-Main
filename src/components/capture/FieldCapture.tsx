@@ -133,7 +133,13 @@ export function FieldCapture({
           placeholder={field.placeholder}
           className={styles.input}
           autoComplete={
-            field.type === 'email' ? 'email' : field.name === 'name' ? 'name' : 'organization'
+            field.type === 'email'
+              ? 'email'
+              : field.name === 'name'
+                ? 'name'
+                : field.name === 'company'
+                  ? 'organization'
+                  : 'off'
           }
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

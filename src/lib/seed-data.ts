@@ -1,3 +1,5 @@
+import { FOUNDER_EMAILS, formatEmails } from './emails'
+
 /**
  * Canonical site content — transcribed 1:1 from the copy deck (locked/FINAL
  * items only). This is both the CMS seed source and the render fallback when
@@ -137,9 +139,9 @@ export const comingSoonCopy = {
 
 export const ctaContent = {
   heading: 'Tell us what you’re building.',
-  body: 'Five questions, one minute. We reply only if we can do it properly.',
+  body: 'Seven quick questions, mostly about your business. We reply only if we can do it properly.',
   quizLabel: 'Start a project',
-  hatchLabel: 'Or email us directly',
+  hatchLabel: 'Or email the founders',
   // what happens after you submit — the promise, in order. The response window
   // (2 working days) is a commitment: change it here and only here.
   stepsLabel: 'What happens next',
@@ -158,7 +160,7 @@ export const faqContent = {
   eyebrow: 'Questions',
   heading: 'Before you ask.',
   intro: 'The short answers. For anything else, ask us directly.',
-  askLabel: 'Ask us directly',
+  askLabel: 'Ask the founders',
   items: [
     {
       q: 'What does a project cost?',
@@ -312,7 +314,8 @@ export const footerContent = {
 }
 
 export const contactChannels = {
-  email: 'hello@isocodelabs.com',
+  // both founders, comma separated (one text field in the CMS); see lib/emails.ts
+  email: FOUNDER_EMAILS.join(', '),
   phone: '',
 }
 
@@ -321,93 +324,133 @@ export const siteSEO = {
   metaDescription: 'We craft software for those who deserve perfection.',
 }
 
-/** SHORT QUIZ — FINAL (5 questions). Q3/Q4 are image questions (tiles pending generation). */
+/**
+ * SHORT QUIZ: seven questions, the first five about the visitor's business and
+ * the last two about the project. `{company}` is replaced with their business
+ * name by QuizFlow. Tiles are matched to CMS options by signalKey + value (see
+ * getShortQuiz), so both must stay in step with the CMS.
+ *
+ * Production reads the quiz from Payload, so editing this alone does not change
+ * the live quiz (see scripts/quiz-v2-content.ts).
+ */
 export const shortQuiz = {
-  name: 'Short quiz',
+  name: 'Short quiz v2',
   type: 'short' as const,
-  entryHeading: 'Before we talk price, we’d like to understand your business.',
+  entryHeading: 'First, tell us about your business.',
   entryCopy:
-    'We reach out only if we genuinely believe we can build something worth your investment.',
-  closeHeading: 'Thanks — we’ve got a feel for you.',
-  closeCopy: 'If we believe we can build something worth it, you’ll hear from us.',
+    'Seven quick questions, mostly about you. It takes about a minute, and the founders read every answer.',
+  closeHeading: 'Thank you. Now we know {company} a little better.',
+  closeCopy: 'Where should the founders write to you?',
   questions: [
     {
       order: 1,
       type: 'tap' as const,
-      prompt: 'How big is your business today?',
-      helperText: 'Rough is fine — this just helps us understand where you are.',
-      signalKey: 'companySize',
+      prompt: 'What does {company} do?',
+      helperText: 'Pick the closest one.',
+      signalKey: 'context',
       options: [
-        { label: 'Just starting', value: 'starting' },
-        { label: 'Growing', value: 'growing' },
-        { label: 'Established', value: 'established' },
-        { label: 'Large', value: 'large' },
+        { label: 'Manufacturing', value: 'manufacturing' },
+        { label: 'Retail or online selling', value: 'retail' },
+        { label: 'Hotels, food or travel', value: 'hospitality' },
+        { label: 'Property or construction', value: 'property' },
+        { label: 'Health or education', value: 'health-education' },
+        { label: 'Professional services', value: 'services' },
+        { label: 'Something else', value: 'other' },
       ],
     },
     {
       order: 2,
       type: 'tap' as const,
-      prompt: 'What do you sell through your site?',
-      helperText: 'The thing your customers come for.',
-      signalKey: 'context',
+      prompt: 'How many people work at {company}?',
+      helperText: 'A rough number is fine.',
+      signalKey: 'companySize',
       options: [
-        { label: 'Products', value: 'products' },
-        { label: 'Services', value: 'services' },
-        { label: 'Both', value: 'both' },
-        { label: 'Something else', value: 'other' },
+        { label: '1 to 10', value: '1-10' },
+        { label: '11 to 50', value: '11-50' },
+        { label: '51 to 200', value: '51-200' },
+        { label: 'More than 200', value: '200-plus' },
       ],
     },
     {
       order: 3,
-      type: 'image' as const,
-      prompt: 'How should your brand feel?',
-      helperText: 'Pick the one that feels most like you.',
-      signalKey: 'taste',
+      type: 'tap' as const,
+      prompt: 'How do most customers find {company} today?',
+      helperText: 'The one that brings the most business.',
+      signalKey: 'none',
       options: [
-        { label: 'Bold & striking', value: 'bold', image: '/quiz/style-bold.webp' },
-        { label: 'Warm & human', value: 'warm', image: '/quiz/style-warm.webp' },
-        { label: 'Minimal & precise', value: 'minimal', image: '/quiz/style-minimal.webp' },
-        { label: 'Editorial & rich', value: 'editorial', image: '/quiz/style-editorial.webp' },
+        { label: 'Word of mouth', value: 'word-of-mouth' },
+        { label: 'They walk in or already know us', value: 'local' },
+        { label: 'Google or social media', value: 'online' },
+        { label: 'Dealers, agents or marketplaces', value: 'partners' },
+        { label: 'Our own sales team', value: 'sales-team' },
       ],
     },
     {
       order: 4,
-      type: 'image' as const,
-      prompt: 'What should a first-time visitor feel?',
-      helperText: 'The first three seconds, in one word.',
-      signalKey: 'feeling',
+      type: 'tap' as const,
+      prompt: 'What gets in your way the most right now?',
+      helperText: 'Pick the one that costs you the most time or customers.',
+      signalKey: 'none',
       options: [
-        { label: 'Trust', value: 'trust', image: '/quiz/feel-trust.webp' },
-        { label: 'Desire', value: 'desire', image: '/quiz/feel-desire.webp' },
-        { label: 'Calm confidence', value: 'calm', image: '/quiz/feel-calm.webp' },
-        { label: 'Delight', value: 'delight', image: '/quiz/feel-delight.webp' },
+        { label: "People can't find us online", value: 'not-found' },
+        { label: "Our website doesn't do us justice", value: 'site-dated' },
+        { label: 'People visit, but few get in touch', value: 'few-enquiries' },
+        { label: 'Too much runs on calls, WhatsApp and Excel', value: 'manual-work' },
+        { label: 'Nothing is broken, we want to grow', value: 'growth' },
       ],
     },
     {
       order: 5,
-      type: 'tap' as const,
-      prompt: 'Where do you want this brand in 3 years?',
-      helperText: 'Aspiration, not projection.',
+      type: 'image' as const,
+      prompt: 'Which one feels most like {company}?',
+      helperText: 'Go with your first instinct.',
+      signalKey: 'taste',
+      options: [
+        { label: 'Bold and striking', value: 'bold', image: '/quiz/v3-style-bold.webp' },
+        { label: 'Warm and human', value: 'warm', image: '/quiz/v3-style-warm.webp' },
+        { label: 'Minimal and precise', value: 'minimal', image: '/quiz/v3-style-minimal.webp' },
+        { label: 'Editorial and rich', value: 'editorial', image: '/quiz/v3-style-editorial.webp' },
+      ],
+    },
+    {
+      order: 6,
+      type: 'image' as const,
+      prompt: 'What should we build for {company} first?',
+      helperText: 'You can change your mind later.',
       signalKey: 'aspiration',
       options: [
-        { label: 'The obvious choice in our space', value: 'obvious-choice' },
-        { label: 'A category we redefine', value: 'redefine' },
-        { label: 'Premium & respected', value: 'premium' },
-        { label: 'Loved by our customers', value: 'loved' },
+        { label: 'A website', value: 'website', image: '/quiz/v3-build-website.webp' },
+        { label: 'An online store', value: 'store', image: '/quiz/v3-build-store.webp' },
+        { label: 'An app for customers', value: 'app', image: '/quiz/v3-build-app.webp' },
+        { label: 'A tool for our team', value: 'internal-tool', image: '/quiz/v3-build-tool.webp' },
+        { label: 'Not sure yet', value: 'not-sure' },
+      ],
+    },
+    {
+      order: 7,
+      type: 'tap' as const,
+      prompt: 'When would you like it live?',
+      helperText: 'Just so we plan honestly.',
+      signalKey: 'timeline',
+      options: [
+        { label: 'Within a month', value: 'under-1-month' },
+        { label: 'In 1 to 3 months', value: '1-3-months' },
+        { label: 'In 3 to 6 months', value: '3-6-months' },
+        { label: 'Just exploring for now', value: 'exploring' },
       ],
     },
   ],
 }
 
-const LEGAL_CONTACT = 'hello@isocodelabs.com'
-const LEGAL_UPDATED = 'July 10, 2026'
+const LEGAL_CONTACT = formatEmails()
+const LEGAL_UPDATED = 'December 22, 2026'
 
 /**
  * Real legal pages (privacy, terms), plain-white register, indexable.
  *
  * Grounded in the facts we hold today: Isocode Labs operates isocodelabs.com and
  * is not yet incorporated, so there is no registered company name/number or
- * address to cite; contact is a single inbox; data lives on Google Cloud; the
+ * address to cite; contact is the founders' own inboxes; data lives on Google Cloud; the
  * site sets no cookies and runs no analytics; and these policies also cover the
  * job-application data collected on the Careers page. Written to be publishable
  * and human-readable — still worth a lawyer's pass before you rely on them, but
@@ -517,7 +560,7 @@ export const legalPages: LegalPage[] = [
       {
         heading: 'Contact',
         body: [
-          `For any privacy question or request — access, correction, or deletion — email ${LEGAL_CONTACT}. A person, not a bot, reads that inbox.`,
+          `For any privacy question or request — access, correction, or deletion — email ${LEGAL_CONTACT}. The founders read these themselves.`,
         ],
       },
     ],

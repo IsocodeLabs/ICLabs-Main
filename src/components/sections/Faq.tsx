@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Section } from '@/components/site/Section'
 import { Reveal } from '@/components/motion/Reveal'
 import { Button } from '@/components/ui/Button'
+import { foundersMailto, parseEmails } from '@/lib/emails'
 import styles from './Faq.module.css'
 
 type FaqItem = { q: string; a: string; link?: { label: string; href: string } }
@@ -52,7 +53,7 @@ export function Faq({ eyebrow, heading, intro, askLabel, items, contactEmail }: 
               </div>
 
               <div className={styles.ask}>
-                <Button href={`mailto:${contactEmail}`} variant="ghost" size="sm">
+                <Button href={foundersMailto(parseEmails(contactEmail))} variant="ghost" size="sm">
                   {askLabel}
                 </Button>
               </div>
