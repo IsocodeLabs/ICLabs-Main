@@ -74,11 +74,10 @@ test('quiz: the id is made before the save, stored with it, and the lead is sent
     email: 'rohit@kavyarealty.example',
     answers: {
       teamSize: 'Growing',
-      currentSite: 'Sells: Services',
       wants: 'Premium & respected',
       feel: 'Warm & human, Trust',
     },
-    note: 'Soon.',
+    note: 'Soon.\n\nFrom the quiz:\nSell? Services',
   })
 })
 

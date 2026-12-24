@@ -54,7 +54,10 @@ export type QuizLead = {
 }
 
 /** One quiz answer, as src/app/actions.ts receives it. */
-export type QuizAnswerLike = { signalKey?: string; optionLabel?: string }
+export type QuizAnswerLike = { signalKey?: string; optionLabel?: string; prompt?: string }
+
+/** Answers that have a field of their own on the lead. Every other one goes in the note. */
+const FIELD_SIGNALS = ['companySize', 'aspiration', 'taste', 'feeling']
 
 export type SendResult =
   | { status: 'skipped' }
@@ -103,6 +106,27 @@ export function signIsocodeOsRequest(secret: string, timestamp: string, body: st
 const tidy = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '')
 
 /**
+ * The visitor's own note (its line breaks kept; Isocode OS tidies it), then the
+ * answers without a field of their own, one "question answer" line each. Written
+ * by question and not by signalKey, so a question added in the CMS is never lost.
+ * The visitor's words come first; an answer that would pass the limit is left out.
+ */
+function noteFrom(note: string | undefined, answers: QuizAnswerLike[]): string {
+  let out = (note ?? '').trim().slice(0, LEAD_LIMITS.note).trim()
+  let first = true
+  for (const a of answers) {
+    const picked = tidy(a.optionLabel)
+    if (!picked || FIELD_SIGNALS.includes(a.signalKey ?? '')) continue
+    const line = [tidy(a.prompt), picked].filter(Boolean).join(' ')
+    const next = first ? `${out ? `${out}\n\n` : ''}From the quiz:\n${line}` : `${out}\n${line}`
+    if (next.length > LEAD_LIMITS.note) continue
+    out = next
+    first = false
+  }
+  return out
+}
+
+/**
  * The quiz submission in Isocode OS's shape. Company falls back to the person's
  * name, never to the email's domain: Isocode OS matches leads on the company, and
  * every gmail.com visitor would otherwise land on one lead. The score is left out.
@@ -119,14 +143,11 @@ export function quizLeadFrom(input: {
   const cut = (s: string, max: number) => s.slice(0, max).trim()
 
   const name = tidy(input.name)
-  const sells = label('context')
   const answers: NonNullable<QuizLead['answers']> = {}
   const teamSize = cut(label('companySize'), LEAD_LIMITS.teamSize)
-  const currentSite = sells ? cut(`Sells: ${sells}`, LEAD_LIMITS.currentSite) : ''
   const wants = cut(label('aspiration'), LEAD_LIMITS.wants)
   const feel = cut([label('taste'), label('feeling')].filter(Boolean).join(', '), LEAD_LIMITS.feel)
   if (teamSize) answers.teamSize = teamSize
-  if (currentSite) answers.currentSite = currentSite
   if (wants) answers.wants = wants
   if (feel) answers.feel = feel
 
@@ -137,8 +158,7 @@ export function quizLeadFrom(input: {
     email: input.email.trim().slice(0, LEAD_LIMITS.email),
   }
   if (Object.keys(answers).length > 0) lead.answers = answers
-  // the note keeps its line breaks; Isocode OS tidies it
-  const note = (input.note ?? '').trim().slice(0, LEAD_LIMITS.note).trim()
+  const note = noteFrom(input.note, input.answers ?? [])
   if (note) lead.note = note
   return lead
 }

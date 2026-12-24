@@ -161,13 +161,24 @@ test('send: a redirect is not followed and is final', async () => {
   assert.equal(os.calls[0].init.redirect, 'manual')
 })
 
+// the quiz as it is on the site: seven questions, two of them without a signal
 const ANSWERS = [
-  { signalKey: 'companySize', optionLabel: 'Growing' },
-  { signalKey: 'context', optionLabel: 'Services' },
-  { signalKey: 'taste', optionLabel: 'Warm & human' },
-  { signalKey: 'feeling', optionLabel: 'Calm confidence' },
-  { signalKey: 'aspiration', optionLabel: 'Premium & respected' },
+  { signalKey: 'context', prompt: 'What does Kavya Realty do?', optionLabel: 'Property or construction' },
+  { signalKey: 'companySize', prompt: 'How many people work at Kavya Realty?', optionLabel: '11 to 50' },
+  { signalKey: 'none', prompt: 'How do most customers find Kavya Realty today?', optionLabel: 'Word of mouth' },
+  { signalKey: 'none', prompt: 'What gets in your way the most right now?', optionLabel: 'People can\'t find us online' },
+  { signalKey: 'taste', prompt: 'Which one feels most like Kavya Realty?', optionLabel: 'Warm and human' },
+  { signalKey: 'aspiration', prompt: 'What should we build for Kavya Realty first?', optionLabel: 'A website' },
+  { signalKey: 'timeline', prompt: 'When would you like it live?', optionLabel: 'In 1 to 3 months' },
 ]
+
+const QUIZ_NOTE = [
+  'From the quiz:',
+  'What does Kavya Realty do? Property or construction',
+  'How do most customers find Kavya Realty today? Word of mouth',
+  "What gets in your way the most right now? People can't find us online",
+  'When would you like it live? In 1 to 3 months',
+].join('\n')
 
 test('map: the quiz fields go where the contract says, and the score is left out', () => {
   const lead = quizLeadFrom({
@@ -184,14 +195,36 @@ test('map: the quiz fields go where the contract says, and the score is left out
     contactName: 'Rohit Kavya',
     email: 'rohit@kavyarealty.example',
     answers: {
-      teamSize: 'Growing',
-      currentSite: 'Sells: Services',
-      wants: 'Premium & respected',
-      feel: 'Warm & human, Calm confidence',
+      teamSize: '11 to 50',
+      wants: 'A website',
+      feel: 'Warm and human',
     },
-    note: 'Launch before March.\nBudget is set.',
+    note: `Launch before March.\nBudget is set.\n\n${QUIZ_NOTE}`,
   })
   assert.ok(!('score' in lead))
+})
+
+test('map: every quiz answer reaches Isocode OS, with or without a note from the visitor', () => {
+  const lead = quizLeadFrom({ submissionId: 'id', name: 'N', email: 'n@example.com', answers: ANSWERS })
+  assert.equal(lead.note, QUIZ_NOTE)
+  const all = JSON.stringify(lead)
+  for (const a of ANSWERS) assert.ok(all.includes(a.optionLabel), a.optionLabel)
+})
+
+test('map: the visitor\'s own words are kept whole when the note is nearly full', () => {
+  const own = 'y'.repeat(1_950)
+  const lead = quizLeadFrom({
+    submissionId: 'id',
+    name: 'N',
+    email: 'n@example.com',
+    note: own,
+    answers: [
+      { signalKey: 'none', prompt: 'A long question that no longer fits in the room left?', optionLabel: 'Yes' },
+      { signalKey: 'timeline', prompt: 'When?', optionLabel: 'Soon' },
+    ],
+  })
+  assert.equal(lead.note, `${own}\n\nFrom the quiz:\nWhen? Soon`)
+  assert.ok(lead.note.length <= 2_000)
 })
 
 test('map: an empty company falls back to the name, never to the email domain', () => {
@@ -224,8 +257,7 @@ test('map: company is cut to 160 characters and each answer to its limit', () =>
   })
   assert.equal(lead.company.length, 160)
   assert.equal(lead.answers?.teamSize?.length, 80)
-  assert.equal(lead.answers?.currentSite?.length, 200)
-  assert.ok(lead.answers?.currentSite?.startsWith('Sells: '))
+  assert.ok(!lead.note?.includes('ccc'), 'the visitor note fills it: no answer is squeezed in')
   assert.equal(lead.answers?.wants?.length, 300)
   assert.equal(lead.answers?.feel?.length, 300)
   assert.equal(lead.note?.length, 2000)
