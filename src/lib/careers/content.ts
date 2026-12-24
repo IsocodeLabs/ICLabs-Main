@@ -11,13 +11,15 @@ import {
   type RoleStatus,
 } from '@/lib/seed-data'
 import type { JobOpening } from '@/payload-types'
-import { hiringState, isListed, isNamedRole, type HiringState } from './hiring'
+import { hiringCopy, hiringState, isListed, isNamedRole, type HiringState } from './hiring'
 
 export type { RoleKind, RoleStatus }
 export type CareerRole = CareerRoleSeed
 
+type CareersCopy = typeof careersContent & { pitch: string; metaDescription: string }
+
 export type CareersContent = {
-  page: typeof careersContent
+  page: CareersCopy
   hiring: HiringState
   /** every non-archived role (incl. the open application), sorted by order */
   roles: CareerRole[]
@@ -99,20 +101,16 @@ export const getCareerRoles = cache(async (): Promise<CareerRole[]> => {
 
 export const getHiringState = async (): Promise<HiringState> => hiringState(await getCareerRoles())
 
-/** The careers copy for the current hiring state. */
-function careersCopy({ hiring, openApplication }: HiringState): typeof careersContent {
-  if (hiring) {
-    return {
-      ...careersContent,
-      metaDescription: openApplication
-        ? careersContent.metaDescription
-        : careersContent.metaDescriptionNamedOnly,
-    }
+/** The careers copy for the roles as they are now. */
+function careersCopy(roles: CareerRole[]): CareersCopy {
+  const copy = hiringCopy(roles)
+  if (copy) {
+    return { ...careersContent, pitch: copy.pitch, metaDescription: copy.metaDescription }
   }
-  const { remotePoint, ...copy } = careersNotHiring
+  const { remotePoint, ...notHiring } = careersNotHiring
   return {
     ...careersContent,
-    ...copy,
+    ...notHiring,
     barPoints: careersContent.barPoints.map((p) => (p.title === remotePoint.title ? remotePoint : p)),
   }
 }
@@ -127,8 +125,7 @@ export async function getCareersContent(): Promise<CareersContent> {
   } catch {
     // fallback intro
   }
-  const hiring = hiringState(roles)
-  return { page: careersCopy(hiring), hiring, roles, formIntro }
+  return { page: careersCopy(roles), hiring: hiringState(roles), roles, formIntro }
 }
 
 export async function getCareerRole(slug: string): Promise<CareerRole | null> {

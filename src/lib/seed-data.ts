@@ -306,9 +306,8 @@ export const footerContent = {
   ],
   copyright: '© Isocode Labs',
   hiring: {
-    // hidden while no named role is open or paused (lib/careers/hiring.ts);
-    // keep in step with careerRoles below (the open named roles)
-    text: 'We’re hiring a Business Growth Intern (Sales), a Product Management Intern and a Software Engineering Intern. Remote.',
+    // the sentence before this link names the open roles: hiringCopy() in
+    // lib/careers/hiring.ts. Hidden while no named role is open or paused
     label: 'See open roles →',
     href: 'https://careers.isocodelabs.com',
   },
@@ -650,14 +649,9 @@ export const legalPages: LegalPage[] = [
 
 export const careersContent = {
   eyebrow: 'Careers',
+  // the line under the heading and the meta description name the open roles:
+  // hiringCopy() in lib/careers/hiring.ts
   heading: 'Join Isocode.',
-  pitch:
-    'Isocode is a small software studio. We are hiring remote interns in business growth, product and engineering.',
-  metaDescription:
-    'Isocode is hiring remote interns in business growth, product, and engineering, plus an always open application.',
-  /** used instead while the open application is closed */
-  metaDescriptionNamedOnly:
-    'Isocode is hiring remote interns in business growth, product, and engineering.',
   barEyebrow: 'Hiring',
   barHeading: 'What we look for.',
   barBody: [
