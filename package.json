@@ -16,7 +16,8 @@
     "seed": "tsx --env-file=.env scripts/seed.ts",
     "prep:assets": "node scripts/prep-assets.mjs",
     "careers:migrate": "tsx --env-file=.env scripts/careers-v2-migrate.ts",
-    "content:quiz-v2": "cross-env NODE_ENV=production tsx --env-file=.env scripts/quiz-v2-content.ts"
+    "content:quiz-v2": "cross-env NODE_ENV=production tsx --env-file=.env scripts/quiz-v2-content.ts",
+    "test": "tsx --test 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@google-cloud/storage": "^8.4.0",
