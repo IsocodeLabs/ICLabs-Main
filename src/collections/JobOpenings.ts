@@ -13,8 +13,11 @@ import { upgradeStaleRoleCopy } from '@/lib/careers/legacyCopy'
  *   closed    card hidden · form refuses · detail says "closed"
  *   archived  card hidden · form refuses · detail 404s
  *
- * Every change revalidates the careers pages (afterChange), and the pages also
- * carry a 60 s ISR window as the backstop — Cloud Run instances each hold their
+ * When no named role is open or paused, the site switches to its "not hiring"
+ * copy (lib/careers/hiring.ts).
+ *
+ * Every change revalidates the careers pages, homepage and sitemap (afterChange /
+ * afterDelete), and those also carry a 60 s ISR window as the backstop — Cloud Run instances each hold their
  * own ISR cache, so the hook only refreshes the instance that served the admin
  * request. The submit API reads status from the DB, so a paused role stops
  * accepting applications within seconds regardless of page caching.
@@ -47,6 +50,12 @@ export const JobOpenings: CollectionConfig = {
     afterChange: [
       ({ doc, previousDoc }) => {
         revalidateCareers([doc?.slug, previousDoc?.slug])
+        return doc
+      },
+    ],
+    afterDelete: [
+      ({ doc }) => {
+        revalidateCareers([doc?.slug])
         return doc
       },
     ],

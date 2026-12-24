@@ -5,17 +5,20 @@ import {
   applicationForm,
   careerRoles,
   careersContent,
+  careersNotHiring,
   type CareerRoleSeed,
   type RoleKind,
   type RoleStatus,
 } from '@/lib/seed-data'
 import type { JobOpening } from '@/payload-types'
+import { hiringState, isListed, isNamedRole, type HiringState } from './hiring'
 
 export type { RoleKind, RoleStatus }
 export type CareerRole = CareerRoleSeed
 
 export type CareersContent = {
   page: typeof careersContent
+  hiring: HiringState
   /** every non-archived role (incl. the open application), sorted by order */
   roles: CareerRole[]
   formIntro: string
@@ -56,26 +59,63 @@ function toRole(o: JobOpening): CareerRole {
 }
 
 /**
- * All roles the careers site knows about (archived excluded). Falls back to the
- * seed roles when the CMS is unreachable *or* hasn't been migrated to v2 yet
- * (no role has a slug), so the site never renders blank or pre-v2 roles.
+ * What to show when the CMS can't say which roles are open: the seed roles, with
+ * every named role closed. The seed file can't know what is open today, and an
+ * unconfirmed role must not be advertised, so the site reads as not hiring. The
+ * open application stays, as the soft landing.
+ */
+const unconfirmedRoles: CareerRole[] = careerRoles
+  .filter((r) => r.status !== 'archived')
+  .map((r) => (isNamedRole(r) ? { ...r, status: 'closed' as const } : r))
+
+/** This instance's last successful read, so a database blip doesn't flip the site. */
+let lastKnownRoles: CareerRole[] | null = null
+
+/**
+ * All roles the careers site knows about (archived excluded). When the CMS is
+ * unreachable: the last roles this instance read, or unconfirmedRoles if it never
+ * has (production builds run without a database). Also unconfirmedRoles when the
+ * CMS hasn't been migrated to v2 (no role has a slug).
  */
 export const getCareerRoles = cache(async (): Promise<CareerRole[]> => {
-  const fallback = careerRoles.filter((r) => r.status !== 'archived')
   try {
     const payload = await getPayload({ config })
     const res = await payload.find({
       collection: 'job-openings',
-      where: { and: [{ status: { not_equals: 'archived' } }, { slug: { exists: true } }] },
+      where: { slug: { exists: true } },
       sort: 'order',
       limit: 100,
       depth: 0,
     })
-    return res.docs.length > 0 ? res.docs.map(toRole) : fallback
+    if (res.docs.length === 0) return unconfirmedRoles
+    // filtered here, not in the query: "every role is archived" is a real answer
+    // (not hiring), "no v2 roles at all" is not
+    lastKnownRoles = res.docs.map(toRole).filter((r) => r.status !== 'archived')
+    return lastKnownRoles
   } catch {
-    return fallback
+    return lastKnownRoles ?? unconfirmedRoles
   }
 })
+
+export const getHiringState = async (): Promise<HiringState> => hiringState(await getCareerRoles())
+
+/** The careers copy for the current hiring state. */
+function careersCopy({ hiring, openApplication }: HiringState): typeof careersContent {
+  if (hiring) {
+    return {
+      ...careersContent,
+      metaDescription: openApplication
+        ? careersContent.metaDescription
+        : careersContent.metaDescriptionNamedOnly,
+    }
+  }
+  const { remotePoint, ...copy } = careersNotHiring
+  return {
+    ...careersContent,
+    ...copy,
+    barPoints: careersContent.barPoints.map((p) => (p.title === remotePoint.title ? remotePoint : p)),
+  }
+}
 
 export async function getCareersContent(): Promise<CareersContent> {
   const roles = await getCareerRoles()
@@ -87,12 +127,13 @@ export async function getCareersContent(): Promise<CareersContent> {
   } catch {
     // fallback intro
   }
-  return { page: careersContent, roles, formIntro }
+  const hiring = hiringState(roles)
+  return { page: careersCopy(hiring), hiring, roles, formIntro }
 }
 
 export async function getCareerRole(slug: string): Promise<CareerRole | null> {
   const roles = await getCareerRoles()
-  return roles.find((r) => r.slug === slug && r.roleKind !== 'open') ?? null
+  return roles.find((r) => r.slug === slug && isNamedRole(r)) ?? null
 }
 
 /**
@@ -104,8 +145,7 @@ export const cardPayLine = (role: CareerRole) =>
   role.roleKind === 'growth' ? 'Up to ₹1 lakh/month + commissions' : role.payLine
 
 /** Named roles that show a card: open + paused (closed/archived are hidden). */
-export const visibleRoleCards = (roles: CareerRole[]) =>
-  roles.filter((r) => r.roleKind !== 'open' && (r.status === 'open' || r.status === 'paused'))
+export const visibleRoleCards = (roles: CareerRole[]) => roles.filter(isListed)
 
 /** Roles the form's dropdown offers: open named roles, then the open application if open. */
 export const applyableRoles = (roles: CareerRole[]) => [

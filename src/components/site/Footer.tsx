@@ -10,7 +10,8 @@ type FooterProps = {
   navLinks: Array<{ label: string; href: string }>
   legalLinks: Array<{ label: string; href: string }>
   copyright: string
-  hiring?: { text: string; label: string; href: string }
+  /** left out while not hiring, and on pages that never show it */
+  hiring?: { text: string; label: string; href: string } | null
 }
 
 /** Careers is its own site — it opens in a new tab so the studio page stays put. */

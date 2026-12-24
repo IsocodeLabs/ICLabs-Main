@@ -15,7 +15,7 @@ const TYPE_LABEL: Record<string, string> = {
  * title, pay, a one-line fact row, and the apply link. The role's description
  * lives on its own page; the whole card links there (a stretched link) and
  * "Apply →" jumps straight to that page's form. Paused roles keep their card
- * with a badge so people know to check back.
+ * with a badge so people know to check back. Not rendered when there are none.
  */
 export function RoleCards({ page, roles }: { page: CareersContent['page']; roles: CareerRole[] }) {
   return (
@@ -27,43 +27,39 @@ export function RoleCards({ page, roles }: { page: CareersContent['page']; roles
           <p className={styles.blockNote}>{page.rolesNote}</p>
         </div>
 
-        {roles.length === 0 ? (
-          <p className={styles.rolesEmpty}>{page.rolesEmpty}</p>
-        ) : (
-          <div className={styles.roleGrid}>
-            {roles.map((r) => {
-              const href = careersHref(`/roles/${r.slug}`)
-              const paused = r.status === 'paused'
-              const pay = cardPayLine(r)
-              const facts = [TYPE_LABEL[r.type] ?? r.type, r.duration, r.location].filter(Boolean)
-              return (
-                <article
-                  key={r.roleKey}
-                  className={`${glass.glass} ${glass.dark} ${styles.roleCard} ${styles.roleCardLinked}`}
-                >
-                  <h3 className={styles.roleTitle}>
-                    <a href={href} className={styles.roleCardLink}>
-                      {r.title}
-                    </a>
-                  </h3>
-                  {pay && <p className={styles.rolePay}>{pay}</p>}
-                  <ul className={styles.roleFacts}>
-                    {facts.map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                  {paused ? (
-                    <span className={`mono-label ${styles.pausedBadge}`}>Applications paused</span>
-                  ) : (
-                    <a href={`${href}#apply`} className={styles.roleApply}>
-                      Apply →
-                    </a>
-                  )}
-                </article>
-              )
-            })}
-          </div>
-        )}
+        <div className={styles.roleGrid}>
+          {roles.map((r) => {
+            const href = careersHref(`/roles/${r.slug}`)
+            const paused = r.status === 'paused'
+            const pay = cardPayLine(r)
+            const facts = [TYPE_LABEL[r.type] ?? r.type, r.duration, r.location].filter(Boolean)
+            return (
+              <article
+                key={r.roleKey}
+                className={`${glass.glass} ${glass.dark} ${styles.roleCard} ${styles.roleCardLinked}`}
+              >
+                <h3 className={styles.roleTitle}>
+                  <a href={href} className={styles.roleCardLink}>
+                    {r.title}
+                  </a>
+                </h3>
+                {pay && <p className={styles.rolePay}>{pay}</p>}
+                <ul className={styles.roleFacts}>
+                  {facts.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+                {paused ? (
+                  <span className={`mono-label ${styles.pausedBadge}`}>Applications paused</span>
+                ) : (
+                  <a href={`${href}#apply`} className={styles.roleApply}>
+                    Apply →
+                  </a>
+                )}
+              </article>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

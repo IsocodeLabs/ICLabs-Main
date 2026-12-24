@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { getHiringState } from './careers/content'
 import {
   aboutContent,
   aboutPageContent,
@@ -34,7 +35,10 @@ export type SiteContent = {
   about: typeof aboutContent
   values: typeof valuesContent
   quotes: string[]
-  footer: typeof footerContent
+  footer: Omit<typeof footerContent, 'hiring'> & {
+    /** null while no named role is open or paused */
+    hiring: typeof footerContent.hiring | null
+  }
   contact: typeof contactChannels
   seo: typeof siteSEO
   founders: Founder[]
@@ -100,6 +104,7 @@ const mediaURL = (img: unknown, fallback: string): string => {
 }
 
 export async function getSiteContent(): Promise<SiteContent> {
+  const { hiring } = await getHiringState()
   const fallback: SiteContent = {
     hero: heroContent,
     problem: problemContent,
@@ -110,7 +115,7 @@ export async function getSiteContent(): Promise<SiteContent> {
     about: aboutContent,
     values: valuesContent,
     quotes: valueQuotes,
-    footer: footerContent,
+    footer: { ...footerContent, hiring: hiring ? footerContent.hiring : null },
     contact: contactChannels,
     seo: siteSEO,
     founders: foundersContent,

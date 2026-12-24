@@ -11,7 +11,9 @@ import { faqContent } from '@/lib/seed-data'
 import { About } from '@/components/sections/About'
 import { Footer } from '@/components/site/Footer'
 
-export const revalidate = 300 // ISR — CMS edits appear within 5 minutes
+// ISR — CMS edits appear within a minute. Same window as the careers pages, so the
+// footer's hiring line follows a role change on every instance as fast as they do.
+export const revalidate = 60
 
 export default async function HomePage() {
   const content = await getSiteContent()

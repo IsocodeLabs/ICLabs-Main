@@ -2,6 +2,7 @@ import { CareersWorld } from '@/components/motion/CareersWorld'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import glass from '@/components/ui/Glass.module.css'
 import type { CareerRole, CareersContent } from '@/lib/careers/content'
+import type { HiringState } from '@/lib/careers/hiring'
 import { careersHref } from '@/lib/careers/urls'
 import { ApplyForm } from './ApplyForm'
 import { careersConfig } from '@/lib/careers/config'
@@ -24,14 +25,18 @@ const TYPE_LABEL: Record<string, string> = {
 export function RoleDetail({
   role,
   page,
+  hiring,
   formIntro,
 }: {
   role: CareerRole
   page: CareersContent['page']
+  hiring: HiringState
   formIntro: string
 }) {
   const closed = role.status === 'closed'
   const paused = role.status === 'paused'
+  // with no roles listed, "all roles" links lead to the careers page itself
+  const rolesHref = careersHref(hiring.hiring ? '/#roles' : '/')
   const facts = [
     ['Type', TYPE_LABEL[role.type] ?? role.type],
     ['Location', role.location],
@@ -47,8 +52,8 @@ export function RoleDetail({
       <main id="top">
         <header className={styles.header}>
           <div className={styles.inner}>
-            <a href={careersHref('/#roles')} className={styles.crumb}>
-              ← All roles
+            <a href={rolesHref} className={styles.crumb}>
+              {hiring.hiring ? '← All roles' : '← Careers'}
             </a>
             <Eyebrow>{role.dept ? `${role.dept} · Careers` : 'Careers'}</Eyebrow>
             <h1 className={styles.title}>{role.title}</h1>
@@ -75,9 +80,11 @@ export function RoleDetail({
             <div className={styles.inner}>
               <div className={`${glass.glass} ${glass.dark} ${styles.notice}`}>
                 <p className={styles.noticeHeading}>This role is closed.</p>
-                <a href={careersHref('/#roles')} className={styles.noticeLink}>
-                  See open roles →
-                </a>
+                {hiring.hiring && (
+                  <a href={rolesHref} className={styles.noticeLink}>
+                    See open roles →
+                  </a>
+                )}
               </div>
             </div>
           </section>
@@ -143,9 +150,11 @@ export function RoleDetail({
                 <div className={styles.inner}>
                   <div className={`${glass.glass} ${glass.dark} ${styles.notice}`}>
                     <p className={styles.noticeHeading}>Applications are paused. Check back soon.</p>
-                    <a href={careersHref('/#open-application')} className={styles.noticeLink}>
-                      Or send an open application →
-                    </a>
+                    {hiring.openApplication && (
+                      <a href={careersHref('/#open-application')} className={styles.noticeLink}>
+                        Or send an open application →
+                      </a>
+                    )}
                   </div>
                 </div>
               </section>
@@ -156,8 +165,8 @@ export function RoleDetail({
         )}
 
         <div className={styles.inner}>
-          <a href={careersHref('/#roles')} className={styles.back}>
-            ← Back to all roles
+          <a href={rolesHref} className={styles.back}>
+            {hiring.hiring ? '← Back to all roles' : '← Back to careers'}
           </a>
         </div>
       </main>

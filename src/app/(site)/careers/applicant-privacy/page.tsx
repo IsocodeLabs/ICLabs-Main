@@ -49,6 +49,9 @@ const SECTIONS: { title: string; body: string[] }[] = [
   },
 ]
 
+// the careers nav follows the hiring state, so this page refreshes with the others
+export const revalidate = 60
+
 export default function ApplicantPrivacyPage() {
   return (
     <div className={`theme-ink ${styles.page}`}>

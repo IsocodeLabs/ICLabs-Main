@@ -306,6 +306,7 @@ export const footerContent = {
   ],
   copyright: '© Isocode Labs',
   hiring: {
+    // hidden while no named role is open or paused (lib/careers/hiring.ts);
     // keep in step with careerRoles below (the open named roles)
     text: 'We’re hiring a Business Growth Intern (Sales), a Product Management Intern and a Software Engineering Intern. Remote.',
     label: 'See open roles →',
@@ -654,6 +655,9 @@ export const careersContent = {
     'Isocode is a small software studio. We are hiring remote interns in business growth, product and engineering.',
   metaDescription:
     'Isocode is hiring remote interns in business growth, product, and engineering, plus an always open application.',
+  /** used instead while the open application is closed */
+  metaDescriptionNamedOnly:
+    'Isocode is hiring remote interns in business growth, product, and engineering.',
   barEyebrow: 'Hiring',
   barHeading: 'What we look for.',
   barBody: [
@@ -667,7 +671,6 @@ export const careersContent = {
   rolesEyebrow: 'Hiring',
   rolesHeading: 'Open roles',
   rolesNote: 'All roles are remote six-month internships.',
-  rolesEmpty: 'No open roles right now.',
   openEyebrow: 'Open application',
   openHeading: 'Role not listed?',
   openBody: 'Tell us what you are good at. A founder reads every application.',
@@ -677,6 +680,20 @@ export const careersContent = {
   formIntro: 'Round 1 is your CV and a few basic details.',
   successMessage: 'Application received. If you are shortlisted, we will email you the next steps.',
   backLabel: '← isocodelabs.com',
+}
+
+/**
+ * Replaces the matching lines above while no named role is open or paused. The
+ * open roles section, and its note, are hidden then. Applied by careersCopy()
+ * in lib/careers/content.ts.
+ */
+export const careersNotHiring = {
+  heading: 'We’re not hiring right now.',
+  pitch: 'When that changes, roles will be listed here.',
+  metaDescription:
+    'Isocode is not hiring right now. When that changes, open roles will be listed on this page.',
+  barEyebrow: 'How we hire',
+  remotePoint: { title: 'Remote', body: 'Work from anywhere.' },
 }
 
 export type RoleKind = 'growth' | 'pm' | 'sde' | 'open'

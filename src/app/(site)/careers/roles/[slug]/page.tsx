@@ -1,17 +1,19 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { RoleDetail } from '@/components/careers/RoleDetail'
-import { getCareerRole, getCareerRoles, getCareersContent, type CareerRole } from '@/lib/careers/content'
+import { getCareerRole, getCareerRoles, getCareersContent, getHiringState, visibleRoleCards, type CareerRole } from '@/lib/careers/content'
 import { canonicalCareersUrl } from '@/lib/careers/urls'
-import { CAREERS_OG_IMAGE } from '@/lib/careers/og'
+import { careersOgImage } from '@/lib/careers/og'
 
 // Status changes revalidate on demand; 60 s is the cross-instance backstop.
 export const revalidate = 60
 export const dynamicParams = true
 
 export async function generateStaticParams() {
-  const roles = await getCareerRoles()
-  return roles.filter((r) => r.roleKind !== 'open').map((r) => ({ slug: r.slug }))
+  // only the listed ones: a build without a database can't confirm any role is
+  // open, so it prebuilds none and each page is rendered (then cached) on its
+  // first visit, with the role's real status
+  return visibleRoleCards(await getCareerRoles()).map((r) => ({ slug: r.slug }))
 }
 
 type Props = { params: Promise<{ slug: string }> }
@@ -27,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!role) return { title: 'Role not found', robots: { index: false } }
   const url = canonicalCareersUrl(`/roles/${role.slug}`)
   const description = describe(role)
+  const image = careersOgImage(await getHiringState())
   return {
     title: `${role.title} — Careers`,
     description,
@@ -38,13 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       type: 'website',
       siteName: 'ISOCODELABS',
-      images: [CAREERS_OG_IMAGE],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${role.title} — ISOCODELABS`,
       description,
-      images: [CAREERS_OG_IMAGE.url],
+      images: [image],
     },
   }
 }
@@ -97,7 +100,7 @@ export default async function RolePage({ params }: Props) {
   const { slug } = await params
   const role = await getCareerRole(slug)
   if (!role) notFound()
-  const { page, formIntro } = await getCareersContent()
+  const { page, hiring, formIntro } = await getCareersContent()
 
   return (
     <>
@@ -109,7 +112,7 @@ export default async function RolePage({ params }: Props) {
           }}
         />
       )}
-      <RoleDetail role={role} page={page} formIntro={formIntro} />
+      <RoleDetail role={role} page={page} hiring={hiring} formIntro={formIntro} />
     </>
   )
 }

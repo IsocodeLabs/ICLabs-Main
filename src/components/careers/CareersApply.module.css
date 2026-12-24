@@ -362,12 +362,6 @@
   color: #cfc8bd;
 }
 
-.rolesEmpty {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: var(--text-lead);
-  color: #d8d2c8;
-}
-
 /* ── v2: open application section ── */
 .sectionTight {
   position: relative;

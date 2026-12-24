@@ -23,7 +23,7 @@ const nextConfig = {
     const week = 'public, max-age=604800, stale-while-revalidate=86400'
     // '+' for /quiz: with '*' the rule also matches the /quiz page itself, and
     // browsers would keep an old quiz for a week
-    return ['/assets/:path*', '/quiz/:path+', '/labs/:path*', '/hero/:path*', '/og.png', '/og-careers.png', '/logo.webp'].map(
+    return ['/assets/:path*', '/quiz/:path+', '/labs/:path*', '/hero/:path*', '/og.png', '/og-careers.png', '/og-careers-not-hiring.png', '/logo.webp'].map(
       (source) => ({ source, headers: [{ key: 'Cache-Control', value: week }] }),
     )
   },

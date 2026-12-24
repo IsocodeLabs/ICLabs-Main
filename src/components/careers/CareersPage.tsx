@@ -16,11 +16,12 @@ import styles from './CareersPage.module.css'
  *
  * Order: Hero → Open Roles → Open Application → The Bar → Apply. Role cards link
  * to their own /roles/<slug> pages (each with the form, role locked); the main
- * page's form covers every open role plus the open application, which stays
- * live even when every named role is paused or closed.
+ * page's form covers every open role plus the open application. With no
+ * named role open or paused, Open Roles is hidden and the copy says we're not
+ * hiring; with the open application closed too, so is the form.
  */
 export function CareersPage({ content }: { content: CareersContent }) {
-  const { page, roles, formIntro } = content
+  const { page, hiring, roles, formIntro } = content
   const cards = visibleRoleCards(roles)
   const formRoles = applyableRoles(roles)
   const openApp = roles.find((r) => r.roleKind === 'open' && r.status === 'open')
@@ -38,14 +39,22 @@ export function CareersPage({ content }: { content: CareersContent }) {
               <Eyebrow>{page.eyebrow}</Eyebrow>
               <h1 className={styles.heroHeading}>{page.heading}</h1>
               <p className={styles.heroPitch}>{page.pitch}</p>
-              <a href="#roles" className={styles.heroCta}>
-                See open roles →
-              </a>
+              {hiring.hiring ? (
+                <a href="#roles" className={styles.heroCta}>
+                  See open roles →
+                </a>
+              ) : (
+                openApp && (
+                  <a href="#open-application" className={styles.heroCta}>
+                    {page.openCta}
+                  </a>
+                )
+              )}
             </div>
           </section>
 
           {/* ── Open roles ── */}
-          <RoleCards page={page} roles={cards} />
+          {hiring.hiring && <RoleCards page={page} roles={cards} />}
 
           {/* ── Open application ── */}
           {openApp && <OpenApplication page={page} roleKey={openApp.roleKey} />}
